@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>NEXEDIT | AM STUDIO</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', sans-serif;
+        }
+        body {
+            background: #0a0a0a;
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+        /* Splash animation */
+        .splash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #1a1a1a, #000);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: fadeOut 2s forwards;
+            pointer-events: none;
+        }
+        .splash h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, #FFD966, #E6B422);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 4px;
+            font-weight: 800;
+            animation: zoomGlow 0.9s ease;
+        }
+        .splash p {
+            margin-top: 15px;
+            font-size: 1.2rem;
+            color: #FFD966;
+            letter-spacing: 2px;
+            opacity: 0;
+            animation: fadeInUp 0.8s 0.6s forwards;
+        }
+        @keyframes zoomGlow {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; visibility: visible; }
+            80% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        .app {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            opacity: 0;
+            animation: fadeIn 0.6s 1.8s forwards;
+        }
+        @keyframes fadeIn { to { opacity: 1; } }
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #FFD966;
+            padding-bottom: 12px;
+            margin-bottom: 30px;
+        }
+        .logo h1 {
+            font-size: 2rem;
+            background: linear-gradient(130deg, #FFD966, #FFB347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+        }
+        /* BG Remover Panel */
+        .editor-panel {
+            background: #0e0e0e;
+            border-radius: 32px;
+            padding: 20px;
+            border: 1px solid #2c2c2c;
+        }
+        .panel-title {
+            font-size: 1.5rem;
+            border-left: 6px solid #FFD966;
+            padding-left: 15px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .flex-editor {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+        .preview-area {
+            flex: 2;
+            min-width: 280px;
+            background: #000;
+            border-radius: 24px;
+            padding: 15px;
+            text-align: center;
+        }
+        .controls-area {
+            flex: 1.5;
+            min-width: 260px;
+            background: #111;
+            border-radius: 24px;
+            padding: 20px;
+        }
+        canvas {
+            max-width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            background: repeating-conic-gradient(#2a2a2a 0% 25%, #1a1a1a 0% 50%) 50% / 20px 20px;
+        }
+        .tool-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+        .btn {
+            background: #202020;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 40px;
+            color: #ddd;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        .btn-gold {
+            background: #FFD966;
+            color: #111;
+            font-weight: bold;
+        }
+        .btn:hover { background: #333; color: #FFD966; }
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+            background: #FFD966;
+            height: 3px;
+            border-radius: 3px;
+        }
+        .slider-label {
+            margin: 15px 0;
+        }
+        .status-msg {
+            font-size: 0.8rem;
+            color: #FFD966;
+            margin-top: 12px;
+        }
+        @media (max-width: 800px) {
+            .flex-editor { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<div class="splash">
+    <h1>NEXEDIT</h1>
+    <p>by AM STUDIO</p>
+</div>
+
+<div class="app">
+    <div class="header">
+        <div class="logo"><h1><i class="fas fa-crown" style="color:#FFD966;"></i> NEXEDIT</h1></div>
+    </div>
+
+    <!-- BG REMOVER PANEL (only tool) -->
+    <div class="editor-panel">
+        <div class="panel-title"><i class="fas fa-magic"></i> Background Remover</div>
+        <div class="flex-editor">
+            <div class="preview-area">
+                <canvas id="bgCanvas" width="500" height="400" style="width:100%; border-radius: 20px;"></canvas>
+                <div class="tool-group">
+                    <label class="btn" for="bgUploadInput"><i class="fas fa-upload"></i> Upload Image</label>
+                    <input type="file" id="bgUploadInput" accept="image/*" style="display:none">
+                    <button class="btn btn-gold" id="removeBgBtn"><i class="fas fa-eraser"></i> Remove Background</button>
+                </div>
+                <div class="slider-label">
+                    <i class="fas fa-sliders-h"></i> Tolerance: 
+                    <input type="range" id="toleranceSlider" min="0" max="100" value="35">
+                </div>
+                <div class="status-msg" id="bgStatus">Upload an image, then click Remove Background</div>
+            </div>
+            <div class="controls-area">
+                <h3><i class="fas fa-info-circle"></i> How to use</h3>
+                <p style="margin-top: 10px; line-height: 1.5;">
+                    1. Upload an image with a solid/plain background.<br><br>
+                    2. Adjust <strong>Tolerance</strong> (higher = more aggressive removal).<br><br>
+                    3. Click <strong>"Remove Background"</strong> — it automatically removes the color similar to the top-left corner of your image.<br><br>
+                    4. Click <strong>"Download Transparent PNG"</strong> to save your image with transparency.
+                </p>
+                <button class="btn btn-gold" id="exportBgBtn" style="margin-top: 30px; width:100%;"><i class="fas fa-download"></i> Download Transparent PNG</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== BG REMOVER (Auto-detect top-left background) ==========
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let originalImageData = null;      // original image pixels
+    let currentImageObj = null;
+
+    // Upload image
+    document.getElementById('bgUploadInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if(!file) return;
+        const img = new Image();
+        img.onload = () => {
+            // Set canvas size to match image
+            bgCanvas.width = img.width;
+            bgCanvas.height = img.height;
+            bgCtx.drawImage(img, 0, 0, bgCanvas.width, bgCanvas.height);
+            // Store original image data
+            originalImageData = bgCtx.getImageData(0, 0, bgCanvas.width, bgCanvas.height);
+            currentImageObj = img;
+            document.getElementById('bgStatus').innerHTML = "Image loaded. Adjust tolerance and click Remove Background.";
+        };
+        img.src = URL.createObjectURL(file);
+    });
+
+    // Remove background using top-left pixel as reference
+    document.getElementById('removeBgBtn').onclick = () => {
+        if(!originalImageData) {
+            alert("Please upload an image first.");
+            return;
+        }
+        const tolerance = parseInt(document.getElementById('toleranceSlider').value);
+        // Create a copy of original image data
+        const imgData = new Uint8ClampedArray(originalImageData.data);
+        const width = bgCanvas.width;
+        const height = bgCanvas.height;
+        
+        // Get background color from top-left pixel (0,0)
+        const r0 = imgData[0];
+        const g0 = imgData[1];
+        const b0 = imgData[2];
+        
+        // Process each pixel
+        for(let i = 0; i < imgData.length; i += 4) {
+            const r = imgData[i];
+            const g = imgData[i+1];
+            const b = imgData[i+2];
+            // Manhattan distance color difference
+            const diff = Math.abs(r - r0) + Math.abs(g - g0) + Math.abs(b - b0);
+            if(diff < tolerance * 2.2) {
+                imgData[i+3] = 0;  // set alpha to 0 (transparent)
+            }
+        }
+        // Create new ImageData and draw to canvas
+        const newImageData = new ImageData(imgData, width, height);
+        bgCtx.putImageData(newImageData, 0, 0);
+        document.getElementById('bgStatus').innerHTML = "Background removed! Click Download PNG to save.";
+    };
+
+    // Export transparent PNG - ensures download works
+    document.getElementById('exportBgBtn').onclick = () => {
+        if(!bgCanvas.width || !bgCanvas.height) {
+            alert("No image to export. Please upload an image first.");
+            return;
+        }
+        try {
+            // Get current canvas content (with transparency)
+            const dataURL = bgCanvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.download = 'transparent_bg.png';
+            link.href = dataURL;
+            // Append to body, click, then remove (ensures download in all browsers)
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            document.getElementById('bgStatus').innerHTML = "✅ PNG downloaded successfully!";
+        } catch(err) {
+            alert("Export failed: " + err.message);
+        }
+    };
+
+    // Initialize empty canvas with checkerboard pattern (transparency indication)
+    function drawCheckerboard() {
+        const w = bgCanvas.width, h = bgCanvas.height;
+        const ctx = bgCtx;
+        const size = 20;
+        for(let i = 0; i < w; i += size) {
+            for(let j = 0; j < h; j += size) {
+                ctx.fillStyle = ((Math.floor(i/size) + Math.floor(j/size)) % 2 === 0) ? '#2a2a2a' : '#1a1a1a';
+                ctx.fillRect(i, j, size, size);
+            }
+        }
+    }
+    bgCanvas.width = 500;
+    bgCanvas.height = 400;
+    drawCheckerboard();
+</script>
+</body>
+</html>
